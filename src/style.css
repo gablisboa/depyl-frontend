@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "tailwindcss-primeui";
+
+html {
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+  
+  :root {
+    font-family: "Open Sans", sans-serif;
+    font-optical-sizing: auto;
+  }
+  
+  .p-dialog-close-button {
+    border-radius: 8px !important;
+  }
+  
+  .p-drawer-close-button {
+    border-radius: 8px !important;
+  }
+  
+  .p-password-input {
+    width: 100% !important;
+  }

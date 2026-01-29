@@ -1,0 +1,302 @@
+---
+description: Form accessibility for label-input and autocomplete
+globs: "**/src/**/*form*.vue"
+alwaysApply: false
+---
+
+# Rule: Form Accessibility Standards
+
+## Applies to:
+
+All form components, form field templates, and form views in `depyl`.
+
+## Description:
+
+All form implementations must follow accessibility best practices to ensure proper label-input associations, autocomplete attributes, and browser compatibility. This prevents accessibility warnings, enables browser autofill, and improves screen reader support.
+
+---
+
+## ✅ Required Guidelines
+
+### 1. Label-Input Association
+
+**ALWAYS** associate labels with their input fields using the `for` attribute:
+
+- ✅ Labels must have a `for` attribute that matches the input's `id`
+- ✅ Inputs must have an `id` attribute that matches the label's `for`
+- ✅ Use the field's `name` prop as the `id` value for consistency
+
+**Pattern for LabelBlock:**
+
+```vue
+<LabelBlock
+  :label="label"
+  :required="required"
+  :for="name"  <!-- REQUIRED: Pass the field name -->
+/>
+```
+
+**Pattern for Input Components:**
+
+```vue
+<!-- For standard inputs (InputText, InputMask, etc.) -->
+<InputText
+  :id="name"  <!-- REQUIRED: Must match label's for -->
+  :name="name"
+  ...
+/>
+
+<!-- For PrimeVue Password component -->
+<Password
+  :inputId="name"  <!-- REQUIRED: Use inputId, not id -->
+  :name="name"
+  ...
+/>
+```
+
+### 2. PrimeVue Component-Specific Rules
+
+**Password Component:**
+
+- ❌ `<Password :id="name" />` - WRONG: Password doesn't use `id` prop
+- ✅ `<Password :inputId="name" />` - CORRECT: Use `inputId` prop
+
+**Other PrimeVue Components:**
+
+- `InputText`, `InputMask`, `Select`, `DatePicker` → Use `:id="name"`
+- `Password` → Use `:inputId="name"`
+
+### 3. Autocomplete Attributes
+
+**ALWAYS** provide autocomplete attributes for form fields:
+
+- ✅ Use explicit `autocomplete` prop when the value is known
+- ✅ Auto-detect autocomplete values using `getAutocompleteValue()` helper
+- ✅ Import and use the helper: `import { getAutocompleteValue } from '@/helpers/autocompleteHelper'`
+
+**Pattern:**
+
+```vue
+<script setup>
+  import { getAutocompleteValue } from '@/helpers/autocompleteHelper'
+
+  const computedAutocomplete = computed(() => {
+    return getAutocompleteValue(props.name)
+  })
+</script>
+
+<template>
+  <InputText
+    :id="name"
+    :name="name"
+    :autocomplete="autocomplete || computedAutocomplete"
+    ...
+  />
+</template>
+```
+
+**Common Autocomplete Values:**
+
+- `email` → `autocomplete="email"`
+- `password` (login) → `autocomplete="current-password"`
+- `password` (signup/reset) → `autocomplete="new-password"`
+- `passwordConfirmation` → `autocomplete="new-password"`
+- `name` → `autocomplete="name"`
+- `firstName` → `autocomplete="given-name"`
+- `lastName` → `autocomplete="family-name"`
+
+### 4. Form Field Component Structure
+
+**Required pattern for all form field components:**
+
+```vue
+<template>
+  <div class="flex w-full flex-col items-start justify-start gap-[6px]">
+    <!-- Label with for attribute -->
+    <LabelBlock
+      :label="label"
+      :required="required"
+      :for="name"  <!-- REQUIRED -->
+    />
+
+    <!-- Input with id and autocomplete -->
+    <InputComponent
+      :id="name"  <!-- or :inputId for Password -->
+      :name="name"
+      :autocomplete="autocomplete || computedAutocomplete"
+      ...
+    />
+
+    <!-- Error message -->
+    <small v-if="errorMessage" class="p-error">
+      {{ errorMessage }}
+    </small>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { getAutocompleteValue } from '@/helpers/autocompleteHelper'
+
+const props = defineProps({
+  name: {
+    type: String,
+    required: true
+  },
+  // ... other props
+  autocomplete: {
+    type: String,
+    default: undefined
+  }
+})
+
+const computedAutocomplete = computed(() => {
+  return getAutocompleteValue(props.name)
+})
+</script>
+```
+
+---
+
+## ❌ Common Mistakes to Avoid
+
+### 1. Missing Label Association
+
+```vue
+<!-- WRONG -->
+<LabelBlock :label="label" />
+<InputText :name="name" />
+
+<!-- CORRECT -->
+<LabelBlock :label="label" :for="name" />
+<InputText :id="name" :name="name" />
+```
+
+### 2. Wrong ID Prop for Password
+
+```vue
+<!-- WRONG -->
+<Password :id="name" />
+
+<!-- CORRECT -->
+<Password :inputId="name" />
+```
+
+### 3. Missing Autocomplete
+
+```vue
+<!-- WRONG -->
+<InputText :id="name" :name="name" />
+
+<!-- CORRECT -->
+<InputText :id="name" :name="name" :autocomplete="autocomplete || computedAutocomplete" />
+```
+
+### 4. Mismatched ID and For
+
+```vue
+<!-- WRONG -->
+<LabelBlock :for="email" />
+<InputText :id="userEmail" />
+
+<!-- CORRECT -->
+<LabelBlock :for="name" />
+<InputText :id="name" />
+```
+
+---
+
+## 🔥 Complete Example
+
+**Correct implementation of a form field component:**
+
+```vue
+<template>
+  <div class="flex w-full flex-col items-start justify-start gap-[6px]">
+    <LabelBlock
+      :label="label"
+      :required="required"
+      :for="name"
+    />
+    <InputText
+      :id="name"
+      :name="name"
+      v-model="inputValue"
+      :autocomplete="autocomplete || computedAutocomplete"
+      :placeholder="placeholder"
+      :class="{ 'p-invalid': errorMessage && meta.touched }"
+      @input="handleChange"
+      @blur="handleBlur"
+      class="w-full"
+    />
+    <small
+      v-if="errorMessage"
+      class="p-error text-sm font-normal leading-tight"
+    >
+      {{ errorMessage }}
+    </small>
+  </div>
+</template>
+
+<script setup>
+  import { toRef, computed } from 'vue'
+  import { useField } from 'vee-validate'
+  import LabelBlock from '@templates/label-block/index.vue'
+  import { getAutocompleteValue } from '@/helpers/autocompleteHelper'
+
+  const props = defineProps({
+    name: {
+      type: String,
+      required: true
+    },
+    label: {
+      type: String
+    },
+    required: {
+      type: Boolean
+    },
+    autocomplete: {
+      type: String,
+      default: undefined
+    }
+    // ... other props
+  })
+
+  const name = toRef(props, 'name')
+
+  const computedAutocomplete = computed(() => {
+    return getAutocompleteValue(props.name)
+  })
+
+  const {
+    value: inputValue,
+    errorMessage,
+    handleBlur,
+    handleChange,
+    meta
+  } = useField(name, undefined, {
+    initialValue: props.value
+  })
+</script>
+```
+
+---
+
+## ✅ Checklist for New Form Components
+
+When creating a new form field component, ensure:
+
+- [ ] LabelBlock has `:for="name"` attribute
+- [ ] Input has `:id="name"` (or `:inputId="name"` for Password)
+- [ ] Input has `:autocomplete` attribute (explicit or computed)
+- [ ] Imported `getAutocompleteValue` helper if using auto-detection
+- [ ] `name` prop is required and used consistently
+- [ ] Label `for` and input `id` values match exactly
+
+---
+
+## 📚 Reference
+
+- Helper function: `@/helpers/autocompleteHelper.js`
+- Label component: `@templates/label-block/index.vue`
+- Form field examples: `@templates/form-fields-inputs/*.vue`

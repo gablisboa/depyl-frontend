@@ -1,0 +1,49 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Rule: Use PrimeVue Components and Tailwind Semantic Tokens
+
+## Applies to:
+`extat-plataform-frontend` — Vue 3 + PrimeVue + Tailwind CSS
+
+## Description:
+All UI implementations must follow a strict pattern using PrimeVue components styled exclusively with Tailwind CSS utility classes based on semantic tokens. This ensures visual consistency, dark mode support, and scalable theming across the platform.
+
+---
+
+## ✅ Required Guidelines
+
+### 1. Always use **PrimeVue components**
+- ✅ `<InputText />`, `<Button />`, `<Dropdown />`
+- ❌ Avoid custom or third-party UI components
+
+### 2. Do **not** use inline `style` attributes
+- ❌ `<div style="color: red;">Error</div>`
+- ✅ `<div class="text-color">Error</div>`
+
+### 3. Only use **Tailwind CSS classes with semantic tokens**
+- ❌ `text-gray-800`, `border-gray-300`
+- ✅ `text-color`, `text-muted-color`, `border-surface`, `bg-primary`
+
+### 4. Token mapping from the PrimeVue preset:
+- `borderSurface` → `border-surface`
+- `textMutedColor` → `text-muted-color`
+- `bgPrimary` → `bg-primary`
+- `textColor` → `text-color`
+
+These semantic tokens are used for dynamic theming and automatically adapt to light/dark modes.
+
+---
+
+## 🔥 Correct Usage Examples
+
+```vue
+<Button label="Save" class="bg-primary text-color" />
+<InputText class="border border-surface text-muted-color" />
+
+<!-- DO NOT DO THIS -->
+<Button style="background-color: #10b981;" />
+<InputText class="text-gray-500 border-gray-200" />
+
